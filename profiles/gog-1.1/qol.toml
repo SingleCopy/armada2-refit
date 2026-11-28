@@ -47,6 +47,10 @@ rows = ["QOL.BarKeys"]
 doc = "The construction ship does not block its own blueprint: the ghost's check ignores the rig"
 rows = ["QOL.RigIgnoresSelf"]
 
+[hook.scroll_boost]
+doc = "Shift held speeds up the held-key and edge scroll; the scroll keys' Shift-up condition dropped in the parsed key map"
+rows = ["QOL.ShiftScroll"]
+
 [hook.tactical_tilt]
 doc = "The tactical camera's pitch kept between two poles: a drag no longer turns the view over"
 rows = ["QOL.TacticalTiltCap"]
@@ -1948,14 +1952,14 @@ id = "rb_fields"
 symbol = "DynArray<FieldDesc> data"
 kind = "global"
 addr = 0x761370
-used_by = ["rebind"]
+used_by = ["rebind", "scroll_boost"]
 
 [[sym]]
 id = "rb_n_fields"
 symbol = "DynArray<FieldDesc> count"
 kind = "global"
 addr = 0x761378
-used_by = ["rebind"]
+used_by = ["rebind", "scroll_boost"]
 
 [[sym]]
 id = "rb_field_stride"
@@ -1963,7 +1967,7 @@ symbol = "sizeof(FieldDesc)"
 kind = "value"
 value = 0x3c
 unit = "bytes"
-used_by = ["rebind"]
+used_by = ["rebind", "scroll_boost"]
 
 [[sym]]
 id = "rb_field_cell"
@@ -1972,21 +1976,21 @@ kind = "field"
 struct = "FieldDesc"
 offset = 0x20
 type = "ptr"
-used_by = ["rebind"]
+used_by = ["rebind", "scroll_boost"]
 
 [[sym]]
 id = "rb_maps"
 symbol = "DynArray<DiscreteMap> data"
 kind = "global"
 addr = 0x761850
-used_by = ["rebind"]
+used_by = ["rebind", "scroll_boost"]
 
 [[sym]]
 id = "rb_n_maps"
 symbol = "DynArray<DiscreteMap> count"
 kind = "global"
 addr = 0x761858
-used_by = ["rebind"]
+used_by = ["rebind", "scroll_boost"]
 
 [[sym]]
 id = "rb_map_stride"
@@ -1994,7 +1998,7 @@ symbol = "sizeof(DiscreteMap)"
 kind = "value"
 value = 0x6c
 unit = "bytes"
-used_by = ["rebind"]
+used_by = ["rebind", "scroll_boost"]
 
 [[sym]]
 id = "rb_map_cell"
@@ -2003,7 +2007,7 @@ kind = "field"
 struct = "DiscreteMap"
 offset = 0x0
 type = "ptr"
-used_by = ["rebind"]
+used_by = ["rebind", "scroll_boost"]
 
 [[sym]]
 id = "rb_map_n"
@@ -2012,7 +2016,7 @@ kind = "field"
 struct = "DiscreteMap"
 offset = 0x4
 type = "i32"
-used_by = ["rebind"]
+used_by = ["rebind", "scroll_boost"]
 
 [[sym]]
 id = "rb_map_keys"
@@ -2021,7 +2025,7 @@ kind = "field"
 struct = "DiscreteMap"
 offset = 0x8
 type = "u8"
-used_by = ["rebind"]
+used_by = ["rebind", "scroll_boost"]
 
 [[sym]]
 id = "rb_key_stride"
@@ -2029,14 +2033,35 @@ symbol = "sizeof(DiscreteMap key)"
 kind = "value"
 value = 0xc
 unit = "bytes"
-used_by = ["rebind"]
+used_by = ["rebind", "scroll_boost"]
 
 [[sym]]
 id = "rb_max_keys"
 symbol = "DiscreteMap keys"
 kind = "value"
 value = 8
-used_by = ["rebind"]
+used_by = ["rebind", "scroll_boost"]
+
+# ---- scroll_boost: Shift speeds up the held scroll (qol/README.md, "QOL-12") ------------
+# cOverViewImp::mCheckCameraPan's last step, reached when the keys or the screen's edge want
+# a pan: SCROLL_ACCELERATION (an int) times the ramp's speed times the frame's time, handed to
+# the camera's Scroll (vtable +0x38). Its `fild dword [SCROLL_ACCELERATION]` becomes
+# `call sb_stub; nop`, which loads the same value and multiplies it while Shift is held.
+[[sym]]
+id = "sb_site"
+symbol = "cOverViewImp::mCheckCameraPan"
+kind = "patch"
+addr = 0x52475d
+check = "db 05 c0 fb 70 00 8b 0d 70 33 76 00 51 d8 0d f0 8d 76 00"
+in = "cOverViewImp::mCheckCameraPan"
+used_by = ["scroll_boost"]
+
+[[sym]]
+id = "scroll_accel"
+symbol = "SCROLL_ACCELERATION"
+kind = "global"
+addr = 0x70fbc0
+used_by = ["scroll_boost"]
 
 
 # A_Star_Search::Plan_Path builds a found path by walking each node's Get_From back to

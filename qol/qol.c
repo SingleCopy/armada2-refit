@@ -264,6 +264,7 @@ static void logline(const char *s)
 }
 
 #include "rebind.c"
+#include "scroll.c"
 #include "tilt.c"
 #include "bar.c"
 
@@ -1391,6 +1392,11 @@ __declspec(dllexport) void __cdecl QOL_SettingsChanged(void)
         }
     }
 
+    if (scroll_settings(val, sizeof val)) {
+        changed(m, &n, "ShiftScroll", val);
+        if (!g_sbOk) gate("ShiftScroll", 0, 0);
+    }
+
     a2_set_str(&g_ini, QOL_ROW_WARPDISTANCE, val, sizeof val);
     f = s_parse(val);
     if (f < 0.0f) f = 0.0f;
@@ -1430,6 +1436,7 @@ static void startup(void)
     g_rdyPaths = a2e_ready(QOL_H_MOVE_PATHS);
     g_rdyRig = a2e_ready(QOL_H_RIG_SELF);
     g_rdyScript = a2e_ready(QOL_H_SCRIPT_INPUT);
+    g_rdySb = a2e_ready(QOL_H_SCROLL_BOOST);
     g_rdyTilt = a2e_ready(QOL_H_TACTICAL_TILT);
     g_scriptOk = patch_script();
     b[0] = 0;
@@ -1560,6 +1567,23 @@ static void startup(void)
     }
     logline(b);
     if (!g_rigSelf) gate("RigIgnoresSelf", 0, g_rigOk);
+
+    g_sbOk = patch_scroll();
+    scroll_settings(val, sizeof val);
+    b[0] = 0;
+    s_cat(b, "--- QOL ShiftScroll=");
+    s_cat(b, val);
+    if (g_sbFactor == 1.0f) {
+        s_cat(b, "  (Shift stops the scroll keys, as in stock)");
+    } else if (g_sbOk) {
+        s_cat(b, "  -> x");
+        s_fixed(b, g_sbFactor, 2);
+        s_cat(b, " while Shift is held (keys and screen edge), patched");
+    } else {
+        not_patched(b, QOL_H_SCROLL_BOOST);
+    }
+    logline(b);
+    if (g_sbFactor == 1.0f) gate("ShiftScroll", 0, g_sbOk);
 
     g_tiltOk = patch_tilt();
     b[0] = 0;

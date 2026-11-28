@@ -327,6 +327,7 @@ static void __thiscall bar_keys_hook(BYTE *p, int crafts)
     bar_find_ui();
     on = bar_active();
     rebind_follow(on);
+    sb_follow();
     if (on) rebind_note_blocked();
     if (on) {
         /* The build's offsets and toggle count (resolved at start-up); at most

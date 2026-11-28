@@ -109,6 +109,20 @@ label = "Construction ship may build over itself"
 help = "A construction ship no longer blocks its own blueprint: the ghost stays green over it and the order is sent, and the ship moves out to build. Other ships, the grid and map edge still block."
 
 [[row]]
+name = "shiftscroll"
+section = "QOL"
+key = "ShiftScroll"
+kind = "enum"
+default = "2"
+values = ["1", "1.5", "2", "3", "4"]
+labels = ["Off", "1.5x", "2x", "3x", "4x"]
+apply = "live"
+scope = "local"
+tab = "gameplay"
+label = "Shift speeds up scrolling"
+help = "Hold Shift to scroll faster with the scroll keys or the screen's edge; the keys also work with Shift held. Off: stock, where Shift stops them. Other players are not affected."
+
+[[row]]
 name = "tacticaltiltcap"
 section = "QOL"
 key = "TacticalTiltCap"

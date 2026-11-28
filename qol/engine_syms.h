@@ -233,17 +233,19 @@
 #define QOL_F_RB_MAP_KEYS ((int)a2f_qol_rb_map_keys)
 #define QOL_V_RB_KEY_STRIDE ((int)a2f_qol_rb_key_stride)
 #define QOL_V_RB_MAX_KEYS ((int)a2f_qol_rb_max_keys)
-#define QOL_S_AS_WALK 230
-#define QOL_S_AS_FOUND 231
-#define QOL_S_AS_NO_PATH 232
-#define QOL_S_AS_ADD_DATA 233
+#define QOL_S_SB_SITE 230
+#define QOL_S_SCROLL_ACCEL 231
+#define QOL_S_AS_WALK 232
+#define QOL_S_AS_FOUND 233
+#define QOL_S_AS_NO_PATH 234
+#define QOL_S_AS_ADD_DATA 235
 #define QOL_F_AS_PATH ((int)a2f_qol_as_path)
 #define QOL_F_AS_START ((int)a2f_qol_as_start)
 #define QOL_F_AS_GOAL ((int)a2f_qol_as_goal)
 #define QOL_F_AS_VT_FROM ((int)a2f_qol_as_vt_from)
-#define QOL_S_TILT_SITE 238
-#define QOL_S_TILT_ZERO 239
-#define QOL_S_TILT_TWO_PI 240
+#define QOL_S_TILT_SITE 240
+#define QOL_S_TILT_ZERO 241
+#define QOL_S_TILT_TWO_PI 242
 #define QOL_H_PAN_SPEED 0
 #define QOL_H_SHIFT_GROUP 1
 #define QOL_H_SELECTION 2
@@ -254,9 +256,10 @@
 #define QOL_H_BAR_KEYS 7
 #define QOL_H_REBIND 8
 #define QOL_H_RIG_SELF 9
-#define QOL_H_TACTICAL_TILT 10
-#define QOL_H_SCRIPT_INPUT 11
-#define QOL_H_ASTAR_PATH 12
+#define QOL_H_SCROLL_BOOST 10
+#define QOL_H_TACTICAL_TILT 11
+#define QOL_H_SCRIPT_INPUT 12
+#define QOL_H_ASTAR_PATH 13
 
 A2E_U32 a2s_qol_pan_site __attribute__((used));
 A2E_U32 a2s_qol_fastscroll __attribute__((used));
@@ -406,6 +409,8 @@ A2E_U32 a2s_qol_rb_fields __attribute__((used));
 A2E_U32 a2s_qol_rb_n_fields __attribute__((used));
 A2E_U32 a2s_qol_rb_maps __attribute__((used));
 A2E_U32 a2s_qol_rb_n_maps __attribute__((used));
+A2E_U32 a2s_qol_sb_site __attribute__((used));
+A2E_U32 a2s_qol_scroll_accel __attribute__((used));
 A2E_U32 a2s_qol_as_walk __attribute__((used));
 A2E_U32 a2s_qol_as_found __attribute__((used));
 A2E_U32 a2s_qol_as_no_path __attribute__((used));
@@ -731,6 +736,8 @@ static A2E_U32 *const qol_vars[] = {
     &a2f_qol_rb_map_keys,
     &a2f_qol_rb_key_stride,
     &a2f_qol_rb_max_keys,
+    &a2s_qol_sb_site,
+    &a2s_qol_scroll_accel,
     &a2s_qol_as_walk,
     &a2s_qol_as_found,
     &a2s_qol_as_no_path,
@@ -975,6 +982,8 @@ static const A2ESymDef qol_syms[] = {
     {"rb_map_keys", "DiscreteMap", 10},
     {"rb_key_stride", "sizeof(DiscreteMap key)", 11},
     {"rb_max_keys", "DiscreteMap keys", 11},
+    {"sb_site", "cOverViewImp::mCheckCameraPan", 5},
+    {"scroll_accel", "SCROLL_ACCELERATION", 8},
     {"as_walk", "A_Star_Search::Plan_Path", 5},
     {"as_found", "A_Star_Search::Plan_Path", 4},
     {"as_no_path", "A_Star_Search::Plan_Path", 4},
@@ -1007,12 +1016,14 @@ static const char *const qol_h8_rows[] = {"QOL.BarKeys", 0};
 static const A2E_U16 qol_h8_syms[] = {218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 0};
 static const char *const qol_h9_rows[] = {"QOL.RigIgnoresSelf", 0};
 static const A2E_U16 qol_h9_syms[] = {210, 211, 212, 213, 214, 215, 0};
-static const char *const qol_h10_rows[] = {"QOL.TacticalTiltCap", 0};
-static const A2E_U16 qol_h10_syms[] = {238, 239, 240, 0};
-static const char *const qol_h11_rows[] = {0};
-static const A2E_U16 qol_h11_syms[] = {216, 217, 0};
+static const char *const qol_h10_rows[] = {"QOL.ShiftScroll", 0};
+static const A2E_U16 qol_h10_syms[] = {218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 0};
+static const char *const qol_h11_rows[] = {"QOL.TacticalTiltCap", 0};
+static const A2E_U16 qol_h11_syms[] = {240, 241, 242, 0};
 static const char *const qol_h12_rows[] = {0};
-static const A2E_U16 qol_h12_syms[] = {230, 231, 232, 233, 234, 235, 236, 237, 0};
+static const A2E_U16 qol_h12_syms[] = {216, 217, 0};
+static const char *const qol_h13_rows[] = {0};
+static const A2E_U16 qol_h13_syms[] = {232, 233, 234, 235, 236, 237, 238, 239, 0};
 static const A2EHookDef qol_hooks[] = {
     {"qol.pan_speed", 0, qol_h0_rows, 1, qol_h0_syms, 2},
     {"qol.shift_group", 0, qol_h1_rows, 1, qol_h1_syms, 10},
@@ -1024,9 +1035,10 @@ static const A2EHookDef qol_hooks[] = {
     {"qol.bar_keys", 0, qol_h7_rows, 1, qol_h7_syms, 18},
     {"qol.rebind", 0, qol_h8_rows, 1, qol_h8_syms, 12},
     {"qol.rig_self", 0, qol_h9_rows, 1, qol_h9_syms, 6},
-    {"qol.tactical_tilt", 0, qol_h10_rows, 1, qol_h10_syms, 3},
-    {"qol.script_input", 0, qol_h11_rows, 0, qol_h11_syms, 2},
-    {"qol.astar_path", 0, qol_h12_rows, 0, qol_h12_syms, 8},
+    {"qol.scroll_boost", 0, qol_h10_rows, 1, qol_h10_syms, 14},
+    {"qol.tactical_tilt", 0, qol_h11_rows, 1, qol_h11_syms, 3},
+    {"qol.script_input", 0, qol_h12_rows, 0, qol_h12_syms, 2},
+    {"qol.astar_path", 0, qol_h13_rows, 0, qol_h13_syms, 8},
 };
 static const A2E_U8 qol_b0_c0[] = {0x68, 0xcc, 0xd7, 0x6f, 0x00, 0xe8, 0x00, 0x6c, 0x1c, 0x00, 0x8b, 0x45, 0xf0, 0x85, 0xc0, 0x75, 0x08, 0xd9, 0x1d, 0xb4, 0xfb, 0x70, 0x00, 0xeb, 0x02};
 static const A2E_U8 qol_b0_c2[] = {0x8b, 0x15, 0x3c, 0x13, 0x76, 0x00, 0x83, 0x3a, 0x00, 0x74, 0x1c, 0xa1, 0x40, 0x13, 0x76, 0x00};
@@ -1134,11 +1146,12 @@ static const A2E_U8 qol_b0_c211[] = {0x8b, 0x75, 0x0c, 0x84, 0xc0, 0x75, 0x4b};
 static const A2E_U8 qol_b0_c212[] = {0x8b, 0x4e, 0x0c, 0x6a, 0x01, 0x6a, 0x00, 0x57, 0x8b, 0x11, 0xff, 0x52, 0x08, 0x84, 0xc0, 0x8b, 0x45, 0x08, 0x74, 0xe0};
 static const A2E_U8 qol_b0_c213[] = {0x84, 0xc0, 0x8b, 0x45, 0x08, 0x74, 0xe0};
 static const A2E_U8 qol_b0_c216[] = {0x56, 0x8b, 0xf1, 0xff, 0x56, 0x24, 0x84, 0xc0, 0x75, 0x07, 0xc7, 0x46, 0x24, 0x00, 0x00, 0x00, 0x00, 0x5e, 0xc2, 0x04, 0x00};
-static const A2E_U8 qol_b0_c230[] = {0x85, 0xf6, 0x74, 0x2c, 0x3b, 0x77, 0x14, 0x74, 0x1b, 0x8b, 0x4f, 0x10, 0x56};
-static const A2E_U8 qol_b0_c231[] = {0x5f, 0x5e, 0xb8, 0x02, 0x00, 0x00, 0x00, 0x5b, 0x8b, 0xe5, 0x5d, 0xc2, 0x0c, 0x00};
-static const A2E_U8 qol_b0_c232[] = {0x5f, 0x5e, 0xb8, 0x01, 0x00, 0x00, 0x00, 0x5b, 0x8b, 0xe5, 0x5d, 0xc2, 0x0c, 0x00};
-static const A2E_U8 qol_b0_c233[] = {0x55, 0x8b, 0xec, 0x6a, 0xff, 0x68};
-static const A2E_U8 qol_b0_c238[] = {0xd8, 0x4d, 0x0c, 0xd8, 0x81, 0xdc, 0x00, 0x00, 0x00, 0xd8, 0x15, 0x5c, 0xe1, 0x6a, 0x00, 0xdf, 0xe0, 0xf6, 0xc4, 0x01, 0x74, 0x13, 0xd8, 0x05, 0x30, 0x20, 0x6b, 0x00};
+static const A2E_U8 qol_b0_c230[] = {0xdb, 0x05, 0xc0, 0xfb, 0x70, 0x00, 0x8b, 0x0d, 0x70, 0x33, 0x76, 0x00, 0x51, 0xd8, 0x0d, 0xf0, 0x8d, 0x76, 0x00};
+static const A2E_U8 qol_b0_c232[] = {0x85, 0xf6, 0x74, 0x2c, 0x3b, 0x77, 0x14, 0x74, 0x1b, 0x8b, 0x4f, 0x10, 0x56};
+static const A2E_U8 qol_b0_c233[] = {0x5f, 0x5e, 0xb8, 0x02, 0x00, 0x00, 0x00, 0x5b, 0x8b, 0xe5, 0x5d, 0xc2, 0x0c, 0x00};
+static const A2E_U8 qol_b0_c234[] = {0x5f, 0x5e, 0xb8, 0x01, 0x00, 0x00, 0x00, 0x5b, 0x8b, 0xe5, 0x5d, 0xc2, 0x0c, 0x00};
+static const A2E_U8 qol_b0_c235[] = {0x55, 0x8b, 0xec, 0x6a, 0xff, 0x68};
+static const A2E_U8 qol_b0_c240[] = {0xd8, 0x4d, 0x0c, 0xd8, 0x81, 0xdc, 0x00, 0x00, 0x00, 0xd8, 0x15, 0x5c, 0xe1, 0x6a, 0x00, 0xdf, 0xe0, 0xf6, 0xc4, 0x01, 0x74, 0x13, 0xd8, 0x05, 0x30, 0x20, 0x6b, 0x00};
 static const A2EEntry qol_b0_entries[] = {
     {1, 0, 0xffff, 0xffff, 0, 0, 25, 0x491766, 0x0, 0, qol_b0_c0, 0, ""}, /* pan_site */
     {1, 0, 0xffff, 0xffff, 0, 0, 0, 0x70fbb4, 0x0, 0, 0, 0, ""}, /* fastscroll */
@@ -1370,15 +1383,17 @@ static const A2EEntry qol_b0_entries[] = {
     {1, 0, 0xffff, 0xffff, 0, 0, 0, 0x0, 0x0, 8, 0, 0, ""}, /* rb_map_keys */
     {1, 0, 0xffff, 0xffff, 0, 0, 0, 0x0, 0x0, 12, 0, 0, ""}, /* rb_key_stride */
     {1, 0, 0xffff, 0xffff, 0, 0, 0, 0x0, 0x0, 8, 0, 0, ""}, /* rb_max_keys */
-    {1, 0, 0xffff, 0xffff, 0, 0, 13, 0x40ae5b, 0x0, 0, qol_b0_c230, 0, ""}, /* as_walk */
-    {1, 0, 0xffff, 0xffff, 0, 0, 14, 0x40ae8b, 0x0, 0, qol_b0_c231, 0, ""}, /* as_found */
-    {1, 0, 0xffff, 0xffff, 0, 0, 14, 0x40ae4d, 0x0, 0, qol_b0_c232, 0, ""}, /* as_no_path */
-    {1, 0, 0xffff, 0xffff, 0, 0, 6, 0x4029e0, 0x0, 0, qol_b0_c233, 0, ""}, /* as_add_data */
+    {1, 0, 0xffff, 0xffff, 0, 0, 19, 0x52475d, 0x0, 0, qol_b0_c230, 0, ""}, /* sb_site */
+    {1, 0, 0xffff, 0xffff, 0, 0, 0, 0x70fbc0, 0x0, 0, 0, 0, ""}, /* scroll_accel */
+    {1, 0, 0xffff, 0xffff, 0, 0, 13, 0x40ae5b, 0x0, 0, qol_b0_c232, 0, ""}, /* as_walk */
+    {1, 0, 0xffff, 0xffff, 0, 0, 14, 0x40ae8b, 0x0, 0, qol_b0_c233, 0, ""}, /* as_found */
+    {1, 0, 0xffff, 0xffff, 0, 0, 14, 0x40ae4d, 0x0, 0, qol_b0_c234, 0, ""}, /* as_no_path */
+    {1, 0, 0xffff, 0xffff, 0, 0, 6, 0x4029e0, 0x0, 0, qol_b0_c235, 0, ""}, /* as_add_data */
     {1, 0, 0xffff, 0xffff, 0, 0, 0, 0x0, 0x0, 16, 0, 0, ""}, /* as_path */
     {1, 0, 0xffff, 0xffff, 0, 0, 0, 0x0, 0x0, 20, 0, 0, ""}, /* as_start */
     {1, 0, 0xffff, 0xffff, 0, 0, 0, 0x0, 0x0, 24, 0, 0, ""}, /* as_goal */
     {1, 0, 0xffff, 0xffff, 0, 0, 0, 0x0, 0x0, 44, 0, 0, ""}, /* as_vt_from */
-    {1, 0, 0xffff, 0xffff, 0, 0, 28, 0x4e4cce, 0x0, 0, qol_b0_c238, 0, ""}, /* tilt_site */
+    {1, 0, 0xffff, 0xffff, 0, 0, 28, 0x4e4cce, 0x0, 0, qol_b0_c240, 0, ""}, /* tilt_site */
     {1, 0, 0xffff, 0xffff, 0, 0, 0, 0x6ae15c, 0x0, 0, 0, 0, ""}, /* tilt_zero */
     {1, 0, 0xffff, 0xffff, 0, 0, 0, 0x6b2030, 0x0, 0, 0, 0, ""}, /* tilt_two_pi */
 };
@@ -1499,11 +1514,12 @@ static const A2E_U8 qol_b1_c211[] = {0x8b, 0x75, 0x0c, 0x84, 0xc0, 0x75, 0x4b};
 static const A2E_U8 qol_b1_c212[] = {0x8b, 0x4e, 0x0c, 0x6a, 0x01, 0x6a, 0x00, 0x57, 0x8b, 0x11, 0xff, 0x52, 0x08, 0x84, 0xc0, 0x8b, 0x45, 0x08, 0x74, 0xe0};
 static const A2E_U8 qol_b1_c213[] = {0x84, 0xc0, 0x8b, 0x45, 0x08, 0x74, 0xe0};
 static const A2E_U8 qol_b1_c216[] = {0x56, 0x8b, 0xf1, 0xff, 0x56, 0x24, 0x84, 0xc0, 0x75, 0x07, 0xc7, 0x46, 0x24, 0x00, 0x00, 0x00, 0x00, 0x5e, 0xc2, 0x04, 0x00};
-static const A2E_U8 qol_b1_c230[] = {0x85, 0xf6, 0x74, 0x2c, 0x3b, 0x77, 0x14, 0x74, 0x1b, 0x8b, 0x4f, 0x10, 0x56};
-static const A2E_U8 qol_b1_c231[] = {0x5f, 0x5e, 0xb8, 0x02, 0x00, 0x00, 0x00, 0x5b, 0x8b, 0xe5, 0x5d, 0xc2, 0x0c, 0x00};
-static const A2E_U8 qol_b1_c232[] = {0x5f, 0x5e, 0xb8, 0x01, 0x00, 0x00, 0x00, 0x5b, 0x8b, 0xe5, 0x5d, 0xc2, 0x0c, 0x00};
-static const A2E_U8 qol_b1_c233[] = {0x55, 0x8b, 0xec, 0x6a, 0xff, 0x68};
-static const A2E_U8 qol_b1_c238[] = {0xd8, 0x4d, 0x0c, 0xd8, 0x81, 0xdc, 0x00, 0x00, 0x00, 0xd8, 0x15, 0x5c, 0xe1, 0x6a, 0x00, 0xdf, 0xe0, 0xf6, 0xc4, 0x01, 0x74, 0x13, 0xd8, 0x05, 0x30, 0x20, 0x6b, 0x00};
+static const A2E_U8 qol_b1_c230[] = {0xdb, 0x05, 0xc0, 0xfb, 0x70, 0x00, 0x8b, 0x0d, 0x70, 0x33, 0x76, 0x00, 0x51, 0xd8, 0x0d, 0xf0, 0x8d, 0x76, 0x00};
+static const A2E_U8 qol_b1_c232[] = {0x85, 0xf6, 0x74, 0x2c, 0x3b, 0x77, 0x14, 0x74, 0x1b, 0x8b, 0x4f, 0x10, 0x56};
+static const A2E_U8 qol_b1_c233[] = {0x5f, 0x5e, 0xb8, 0x02, 0x00, 0x00, 0x00, 0x5b, 0x8b, 0xe5, 0x5d, 0xc2, 0x0c, 0x00};
+static const A2E_U8 qol_b1_c234[] = {0x5f, 0x5e, 0xb8, 0x01, 0x00, 0x00, 0x00, 0x5b, 0x8b, 0xe5, 0x5d, 0xc2, 0x0c, 0x00};
+static const A2E_U8 qol_b1_c235[] = {0x55, 0x8b, 0xec, 0x6a, 0xff, 0x68};
+static const A2E_U8 qol_b1_c240[] = {0xd8, 0x4d, 0x0c, 0xd8, 0x81, 0xdc, 0x00, 0x00, 0x00, 0xd8, 0x15, 0x5c, 0xe1, 0x6a, 0x00, 0xdf, 0xe0, 0xf6, 0xc4, 0x01, 0x74, 0x13, 0xd8, 0x05, 0x30, 0x20, 0x6b, 0x00};
 static const A2EEntry qol_b1_entries[] = {
     {1, 0, 0xffff, 0xffff, 0, 0, 25, 0x491766, 0x0, 0, qol_b1_c0, 0, ""}, /* pan_site */
     {1, 0, 0xffff, 0xffff, 0, 0, 0, 0x70fbb4, 0x0, 0, 0, 0, ""}, /* fastscroll */
@@ -1735,15 +1751,17 @@ static const A2EEntry qol_b1_entries[] = {
     {1, 0, 0xffff, 0xffff, 0, 0, 0, 0x0, 0x0, 8, 0, 0, ""}, /* rb_map_keys */
     {1, 0, 0xffff, 0xffff, 0, 0, 0, 0x0, 0x0, 12, 0, 0, ""}, /* rb_key_stride */
     {1, 0, 0xffff, 0xffff, 0, 0, 0, 0x0, 0x0, 8, 0, 0, ""}, /* rb_max_keys */
-    {1, 0, 0xffff, 0xffff, 0, 0, 13, 0x40ae5b, 0x0, 0, qol_b1_c230, 0, ""}, /* as_walk */
-    {1, 0, 0xffff, 0xffff, 0, 0, 14, 0x40ae8b, 0x0, 0, qol_b1_c231, 0, ""}, /* as_found */
-    {1, 0, 0xffff, 0xffff, 0, 0, 14, 0x40ae4d, 0x0, 0, qol_b1_c232, 0, ""}, /* as_no_path */
-    {1, 0, 0xffff, 0xffff, 0, 0, 6, 0x4029e0, 0x0, 0, qol_b1_c233, 0, ""}, /* as_add_data */
+    {1, 0, 0xffff, 0xffff, 0, 0, 19, 0x52475d, 0x0, 0, qol_b1_c230, 0, ""}, /* sb_site */
+    {1, 0, 0xffff, 0xffff, 0, 0, 0, 0x70fbc0, 0x0, 0, 0, 0, ""}, /* scroll_accel */
+    {1, 0, 0xffff, 0xffff, 0, 0, 13, 0x40ae5b, 0x0, 0, qol_b1_c232, 0, ""}, /* as_walk */
+    {1, 0, 0xffff, 0xffff, 0, 0, 14, 0x40ae8b, 0x0, 0, qol_b1_c233, 0, ""}, /* as_found */
+    {1, 0, 0xffff, 0xffff, 0, 0, 14, 0x40ae4d, 0x0, 0, qol_b1_c234, 0, ""}, /* as_no_path */
+    {1, 0, 0xffff, 0xffff, 0, 0, 6, 0x4029e0, 0x0, 0, qol_b1_c235, 0, ""}, /* as_add_data */
     {1, 0, 0xffff, 0xffff, 0, 0, 0, 0x0, 0x0, 16, 0, 0, ""}, /* as_path */
     {1, 0, 0xffff, 0xffff, 0, 0, 0, 0x0, 0x0, 20, 0, 0, ""}, /* as_start */
     {1, 0, 0xffff, 0xffff, 0, 0, 0, 0x0, 0x0, 24, 0, 0, ""}, /* as_goal */
     {1, 0, 0xffff, 0xffff, 0, 0, 0, 0x0, 0x0, 44, 0, 0, ""}, /* as_vt_from */
-    {1, 0, 0xffff, 0xffff, 0, 0, 28, 0x4e4cce, 0x0, 0, qol_b1_c238, 0, ""}, /* tilt_site */
+    {1, 0, 0xffff, 0xffff, 0, 0, 28, 0x4e4cce, 0x0, 0, qol_b1_c240, 0, ""}, /* tilt_site */
     {1, 0, 0xffff, 0xffff, 0, 0, 0, 0x6ae15c, 0x0, 0, 0, 0, ""}, /* tilt_zero */
     {1, 0, 0xffff, 0xffff, 0, 0, 0, 0x6b2030, 0x0, 0, 0, 0, ""}, /* tilt_two_pi */
 };
@@ -1771,18 +1789,18 @@ static const A2EBlock qol_b1_blocked_mod[] = {
     {0xffff, 0, 0, 0}
 };
 static const A2EBuild qol_builds[] = {
-    {"gog-1.1", "armada2/gog-1.1", "Armada2.exe", 0x3c4c76bd, 0x3fa000, 0xa1a8a321, 0x400000, qol_b0_entries, qol_b0_blocked, 0, 241, qol_b0_fcrc, 0, qol_b0_mods, 0, qol_b0_blocked_mod, 0, 241},
-    {"fo-roots-5.0Z11", "armada2/fo-roots-5.0Z11", "ArmadaL.exe", 0x3c4c76bd, 0x405000, 0xca07c55a, 0x400000, qol_b1_entries, qol_b1_blocked, 3, 160, qol_b1_fcrc, 2, qol_b1_mods, 1, qol_b1_blocked_mod, 5, 31},
+    {"gog-1.1", "armada2/gog-1.1", "Armada2.exe", 0x3c4c76bd, 0x3fa000, 0xa1a8a321, 0x400000, qol_b0_entries, qol_b0_blocked, 0, 243, qol_b0_fcrc, 0, qol_b0_mods, 0, qol_b0_blocked_mod, 0, 243},
+    {"fo-roots-5.0Z11", "armada2/fo-roots-5.0Z11", "ArmadaL.exe", 0x3c4c76bd, 0x405000, 0xca07c55a, 0x400000, qol_b1_entries, qol_b1_blocked, 3, 162, qol_b1_fcrc, 2, qol_b1_mods, 1, qol_b1_blocked_mod, 5, 33},
 };
 
-static A2E_U8 qol_hook_state[13];
-static A2E_U8 qol_sym_flags[241];
-static A2E_U32 qol_sym_addr[241];
-static char qol_notes[13][A2E_NOTE_MAX + 1];
+static A2E_U8 qol_hook_state[14];
+static A2E_U8 qol_sym_flags[243];
+static A2E_U32 qol_sym_addr[243];
+static char qol_notes[14][A2E_NOTE_MAX + 1];
 
 static const A2ETable QOL_ENGINE = {
     "armada2", "qol",
-    qol_syms, 241, qol_hooks, 13, qol_builds, 2, 0,
+    qol_syms, 243, qol_hooks, 14, qol_builds, 2, 0,
     qol_vars, qol_hook_state, qol_sym_flags, qol_sym_addr, qol_notes
 };
 

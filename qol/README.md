@@ -60,6 +60,7 @@ Status values: **idea** (not investigated), **scoped** (approach known, nothing 
 | [QOL-9](#qol-9-the-view-reaches-across-the-map) | The view reaches across the map | `Render3D.asi`, `[View] Distance=` | — | **done**, render3d's since qol 2.2.0 |
 | [QOL-10](#qol-10-move-queues) | Move queues: points appended with Tab, flown at once, each leg at its own warp | `QOL.asi`, `PathStartsAtOnce=` | The path key as a binding (issue #26) | **built** (`QOL.asi`), bench |
 | [QOL-11](#qol-11-a-construction-ship-does-not-block-its-own-blueprint) | A construction ship does not block its own blueprint | `QOL.asi`, `RigIgnoresSelf=` | Own, allied ships making way (issues #52, #53) | **built** (`QOL.asi`), bench |
+| [QOL-12](#qol-12-shift-speeds-up-the-held-scroll) | Shift speeds up the held scroll (WASD or arrows, and the screen's edge) | `QOL.asi`, `ShiftScroll=` | Seen in game | **built** (`QOL.asi`), not yet seen in game |
 | [QOL-13](#qol-13-the-tactical-camera-stops-short-of-the-poles) | The tactical camera stops short of straight above and below | `QOL.asi`, `TacticalTiltCap=` | Seen in game | **built** (`QOL.asi`), not yet seen in game |
 
 ## Settings live
@@ -84,6 +85,7 @@ patch that is in but switched off.
 | `PathStartsAtOnce` | live | the three calls stay re-pointed; at 0 a point sends nothing and the release sends as stock |
 | `RigIgnoresSelf` | live | the first stub sets what the check ignores to the rig, or to nothing at 0 (stock's own argument) |
 | `TacticalTiltCap` | live | `tilt_clamp` tests the flag and gives the pitch back unchanged at 0 |
+| `ShiftScroll` | live | the stub multiplies by 1 at 1; the scroll chords' Shift-up keys are changed or put back at the next scrolling or bar step |
 | `MaxSelection` | restart | the selection array is moved at start; a bigger or smaller one is never re-applied |
 
 `PayOnQueue`, the one row the players must agree on, is `QOLRules.asi`'s, in
@@ -116,6 +118,7 @@ the build's own variables (`_a2f_qol_<id>`), filled at start-up.
 | `qol.warp` | `WarpDistance` | the Alt block (`patch`) and its continue point, the warp globals and functions | moves as stock |
 | `qol.move_paths` | `PathStartsAtOnce` | `mAddPathPoint`'s two calls in `mNormalModeRightClick` and `QueueCommand`'s in `mProcessWaypoints` (`call`), those two functions, the craft process's command, path and point fields, the action's no-order flag, the order's packet limit | paths sent on release, as stock |
 | `qol.rig_self` | `RigIgnoresSelf` | two patches in `ConstructionRig::GetAction` (`patch`, each with two continue points as `label`) and the two vtable slots the stubs call | the ghost as stock |
+| `qol.scroll_boost` | `ShiftScroll` | the `fild dword [SCROLL_ACCELERATION]` of `mCheckCameraPan`'s last step (`patch`, 19 bytes checked), `SCROLL_ACCELERATION` (`global`), and `qol.rebind`'s key-map entries | scrolling as stock: Shift stops the scroll keys |
 | `qol.tactical_tilt` | `TacticalTiltCap` | the wrap's `fcom` in `TacticalCamera::Scroll` (`patch`, 28 bytes checked, to the wrap's first `fadd`), the 0.0 it compares with and the 2 pi it wraps by (`global`) | the camera turns over, as stock |
 | `qol.script_input` | none (always on) | `ScriptInputCallbacks::AlwaysSimulate` at its entry (`patch`, its whole body as the check) and the callback's field | the editor after a scripted mission crashes, as stock |
 | `qol.astar_path` | none (always on) | the path walk in `A_Star_Search::Plan_Path` (`patch`), its found-path and no-path returns (`label`), `linked_list::Add_Data` (`fn`), the search's path list, start and goal fields and `Get_From`'s vtable slot | a looping path chain runs the game out of memory, as stock |
@@ -1039,6 +1042,55 @@ the check ignores that one. The palette sends one BUILD per selected rig, so wit
 several selected the others still count as blockers in the ghost: step 2 deals with it.
 
 **Seen on the bench:** `testbench/scenarios/qol-rig-ignores-self.md`.
+
+## QOL-12: Shift speeds up the held scroll
+
+*`QOL.asi`, stock-compatible. Built: `ShiftScroll=` in `QOL.ini`, default 2; hook
+`qol.scroll_boost`, `scroll.c`. Not yet seen in game.*
+
+**Problem.** With the camera on WASD (the Refit screen's Keys tab rebinds `scroll_*`), there
+is no quick way to cross the map from the keyboard, and stock's `Input.map` wants Shift
+up for every `scroll_*` chord (`- keyboard Shift`), so holding Shift stops the keys.
+
+**Wanted.** Shift held makes the held scroll faster, as in most modern RTS.
+
+**The engine.** `cOverViewImp::mCheckCameraPan` (`0x5244f0`) does the edge and keyboard
+scroll each frame: the edge's direction from the pointer (`SCROLL_BORDER_WIDTH`), the
+keys' from the four controls' state cells (`+0x3a4` to `+0x3b0`; with Control held in the
+tactical view the left and right cells rotate instead), and a ramp (`0x768df0`) that starts
+at `INITIAL_SCROLL_SPEED`, grows by the frame's time and stops at `MAX_SCROLL_SPEED`. With
+a direction, its last step (`0x52475d`) loads `SCROLL_ACCELERATION` (an int, `fild`),
+multiplies by the ramp and the frame's time and hands x and y to the camera's `Scroll`
+(vtable `+0x38`; `ParabolicCamera` scales by `SCROLL_COEFFICIENT`). `KEYBOARD_SCROLL_RATE`
+(the options screen's) is only read into the profile objects.
+
+**How `QOL.asi` does it.**
+
+- The `fild` (6 bytes) becomes `call sb_stub; nop`. The stub calls `sb_update`, which sets
+  `g_sbMul` to `ShiftScroll` while `GetAsyncKeyState(VK_SHIFT)` says Shift is down and to 1
+  otherwise, then loads `SCROLL_ACCELERATION` and multiplies it by `g_sbMul`. The ramp,
+  its ceiling and `RTS_CFG.h` are untouched, so the boost works as soon as Shift goes down,
+  and the edge scroll gets it too.
+- In the parsed key map (`qol.rebind`'s entries, "Key rebinds" above), each `scroll_*`
+  map's Shift-up key is overwritten with a copy of its Control-up key: the chord still
+  wants Control and Alt up and no longer asks anything of Shift. Shift's and Control's
+  codes are read from the one-key controls `shift` and `control`, so the change does not
+  depend on how the engine codes them. Applied once the map is parsed (`InputInit` runs
+  after the plugin loads), at the first scrolling step or bar step; put back when
+  `ShiftScroll` goes to 1. `Input.map` is never written.
+- **Shared maps.** One chord is one map (`s_FindOrAppendDiscreteMap`), so where another
+  control has the scroll key's exact chord, it answers Shift too: stock's S (`stop`), A
+  (`attack`), D (`load_dilithium` and the other dilithium keys) on a WASD layout. With the
+  grid's keys on (`BarKeys=1`) those bar keys do nothing; the log names every control
+  reached (`scroll: stop shares that chord, ...`). Shift+D was `sell_dilithium`, which now
+  also scrolls; Ctrl+Shift+A and Shift+Alt+A (debug dialogs) do not, the chord still wanting
+  Control and Alt up.
+
+**Multiplayer.** Only this player's camera moves, and no command changes: a player with it
+plays with stock players as before. `RTS_CFG.h` stays stock.
+
+**Log.** `--- QOL ShiftScroll=2  -> x2.00 while Shift is held (keys and screen edge),
+patched`, then `scroll: scroll_up scrolls with Shift held (map N)` for each chord changed.
 
 ## QOL-13: The tactical camera stops short of the poles
 
