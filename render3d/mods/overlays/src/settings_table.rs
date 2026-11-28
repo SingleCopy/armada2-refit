@@ -93,7 +93,7 @@ pub static ROWS: [Setting; 7] = [
     },
     Setting {
         size: ROW_SIZE,
-        kind: KIND_BOOL,
+        kind: KIND_ENUM,
         apply: APPLY_LIVE,
         scope: SCOPE_LOCAL,
         tab: TAB_GRAPHICS,
@@ -102,10 +102,10 @@ pub static ROWS: [Setting; 7] = [
         section: c"Overlays".as_ptr(),
         key: c"Pivot".as_ptr(),
         def: c"1".as_ptr(),
-        values: core::ptr::null(),
-        value_labels: core::ptr::null(),
+        values: c"1|0|2".as_ptr(),
+        value_labels: c"Ring|Game's marker|Off".as_ptr(),
         label: c"Camera pivot marker".as_ptr(),
-        help: c"The ring where the tactical camera turns.".as_ptr(),
+        help: c"The mark where the tactical camera turns: a thin ring, the game's own marker, or nothing at all.".as_ptr(),
         moved_from: core::ptr::null(),
     },
     Setting {

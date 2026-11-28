@@ -43,7 +43,7 @@ use r3d_core::engine;
 use r3d_core::frame::steps::View;
 use crate::rt::settings;
 use crate::rt::Ini;
-use settings_table::{OVERLAYS_FOG, OVERLAYS_GHOSTS, OVERLAYS_GRID, OVERLAYS_HEIGHTPOSTS, OVERLAYS_MOVEPATHS, OVERLAYS_PIVOT, OVERLAYS_SELECTION};
+use settings_table::{OVERLAYS_FOG, OVERLAYS_GHOSTS, OVERLAYS_GRID, OVERLAYS_HEIGHTPOSTS, OVERLAYS_MOVEPATHS, OVERLAYS_SELECTION};
 
 /// Settings from `Render3D.ini`, `[Overlays]`.
 pub struct Settings {
@@ -103,7 +103,7 @@ impl Default for Overlays {
         );
         let posts = posts::Posts::new(&ini);
         let pivot = pivot::Pivot::new(&ini);
-        log!("overlays: pivot marker {}", pivot.on as u8);
+        log!("overlays: pivot marker {}", pivot.mode);
         let paths = paths::Paths::new(&ini);
         Overlays { s, fog: fog::Fog::new(), grid: grid::Grid::new(), sel: selection::Selection::new(), ghosts: ghosts::Ghosts::new(), posts, pivot, paths }
     }
@@ -193,13 +193,13 @@ impl Module for Overlays {
         if self.posts.set_on(hp) {
             note("HeightPosts", hp);
         }
-        let pv = settings::on(ini, OVERLAYS_PIVOT);
-        if self.pivot.set_on(pv) {
-            note("Pivot", pv);
-        }
         let mp = settings::on(ini, OVERLAYS_MOVEPATHS);
         if self.paths.set_on(mp) {
             note("MovePaths", mp);
+        }
+        let pv = pivot::mode(ini);
+        if self.pivot.set_mode(pv) {
+            said.note(&crate::sfmt!("Overlays.Pivot={}", pv));
         }
     }
     /// The height posts' five calls and stock's sketch line, at the first enable;

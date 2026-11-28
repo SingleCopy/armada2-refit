@@ -13,6 +13,9 @@
 //! core, depth-tested and not written. It is fixed in the world, so it turns only as the
 //! camera turns about it. Taken only while the feature's `Render` is stock's (the slot
 //! and its bytes), else the engine's draws it.
+//!
+//! `[Overlays] Pivot`: 0 the engine's marker, 1 ours, 2 none (the feature taken and
+//! nothing drawn).
 use super::posts::{self, Vtx};
 use super::hooks;
 use r3d_core::frame::steps::View;
@@ -23,8 +26,14 @@ use super::settings_table::OVERLAYS_PIVOT;
 use r3d_core::math::{v3, V3};
 use alloc::vec::Vec;
 
+/// `[Overlays] Pivot`'s values.
+pub const PIVOT_ENGINE: i32 = 0;
+pub const PIVOT_RING: i32 = 1;
+pub const PIVOT_NONE: i32 = 2;
+
 pub struct Pivot {
-    pub on: bool,
+    /// 0 the engine's, 1 ours, 2 none (`PIVOT_*`).
+    pub mode: i32,
     stock: Option<bool>,
     radius: f32,
     width: f32,
@@ -39,7 +48,7 @@ impl Pivot {
         let c = ini.floats("Overlays", "PivotColour", [0.64, 0.36, 0.35]);
         let b = ini.float("Overlays", "PivotBrightness", 1.6);
         Pivot {
-            on: settings::on(ini, OVERLAYS_PIVOT),
+            mode: mode(ini),
             stock: None,
             radius: ini.float("Overlays", "PivotRadius", 18.0).max(1.0),
             width: ini.float("Overlays", "PivotWidth", 1.5).max(0.5),
@@ -51,9 +60,9 @@ impl Pivot {
     }
 
     /// `[Overlays] Pivot` again (`Render3D_SettingsChanged`); true if it changed.
-    pub fn set_on(&mut self, on: bool) -> bool {
-        let changed = on != self.on;
-        self.on = on;
+    pub fn set_mode(&mut self, mode: i32) -> bool {
+        let changed = mode != self.mode;
+        self.mode = mode;
         changed
     }
 
@@ -72,7 +81,7 @@ impl Pivot {
 
     /// The feature `TacticalCamera` (`f`); true: the engine's `Render` is skipped.
     pub fn feature(&mut self, f: usize, v: &View) -> bool {
-        if !self.on || !self.is_stock() {
+        if self.mode == PIVOT_ENGINE || !self.is_stock() {
             return false;
         }
         let inst = hooks::camera_marker(f);
@@ -82,6 +91,9 @@ impl Pivot {
         }
         if !hooks::is_plain_instance(inst) {
             return false;
+        }
+        if self.mode == PIVOT_NONE {
+            return true;
         }
         let o = hooks::instance_origin(inst);
         if !self.said {
@@ -124,5 +136,14 @@ impl Pivot {
         // The core.
         ring(&mut vs, [c.x, c.y, c.z, 1.0], true);
         posts::draw_quads(&mut self.pipes, v, &vs, 0.5 * self.width * scale, 1.0);
+    }
+}
+
+/// `[Overlays] Pivot` as a mode: 0, 1 or 2; anything else is the ring.
+pub fn mode(ini: &crate::rt::Ini) -> i32 {
+    match settings::int(ini, OVERLAYS_PIVOT) {
+        PIVOT_ENGINE => PIVOT_ENGINE,
+        PIVOT_NONE => PIVOT_NONE,
+        _ => PIVOT_RING,
     }
 }

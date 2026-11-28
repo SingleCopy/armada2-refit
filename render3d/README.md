@@ -1912,13 +1912,13 @@ hides it, not written. It is fixed in the world: it turns only as the camera tur
 about it. It is taken only while slot 8 holds 0x4e5260 and that function's bytes are
 stock's (to its `ret 8`), and the instance's vtable is `ST3D_Instance`'s; otherwise the
 engine's `Render` runs (Render3D.log says which: "pivot marker: ours" or "is not
-stock's"). `Pivot=0` leaves it to the engine, drawn on the stub by Display8's
+stock's"). `Pivot=2` takes the feature and draws nothing. `Pivot=0` leaves it to the engine, drawn on the stub by Display8's
 passthrough (`render3d-pivot-stock`); `render3d-pivot` checks ours, with the engine
 drawing nothing in the tactical view.
 
 | Key (`[Overlays]`) | Default | |
 |---|---|---|
-| `Pivot` | 1 | 0: the engine's marker |
+| `Pivot` | 1 | 0: the engine's marker; 2: none (the feature taken, nothing drawn) |
 | `PivotRadius` | 18 | the ring's radius, world units (stock's lens is about 15 across its half) |
 | `PivotWidth` | 1.5 | the core line's width, pixels at 1080 lines |
 | `PivotGlow` | 0.35 | the halo's opacity (0: none) |

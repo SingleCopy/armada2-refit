@@ -69,13 +69,15 @@ help = "Height posts as anti-aliased lines."
 name = "overlays_pivot"
 section = "Overlays"
 key = "Pivot"
-kind = "bool"
+kind = "enum"
 default = "1"
+values = ["1", "0", "2"]
+labels = ["Ring", "Game's marker", "Off"]
 apply = "live"
 scope = "local"
 tab = "graphics"
 label = "Camera pivot marker"
-help = "The ring where the tactical camera turns."
+help = "The mark where the tactical camera turns: a thin ring, the game's own marker, or nothing at all."
 
 [[row]]
 name = "overlays_movepaths"
